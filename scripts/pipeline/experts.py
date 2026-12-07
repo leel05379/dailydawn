@@ -7,6 +7,7 @@ from ..fetchers.base import Signal
 from .llm import call_text, load_prompt
 
 SYSTEM_ZH = "你是一名资深技术派独立开发者观察员，擅长用硬数据和锋利判断做深度分析。"
+SYSTEM_ZH_HANT = "你是一名資深技術派獨立開發者觀察員，擅長用硬數據和犀利判斷做深度分析。請嚴格使用繁體中文（台灣慣用語）。"
 SYSTEM_EN = "You are a senior indie-builder-facing tech analyst who delivers sharp, data-driven takes."
 
 # 5 个专家角色定义（对应 classifier 输出的 5 个 bucket）
@@ -64,6 +65,34 @@ ROLES_EN: dict[str, dict[str, str]] = {
         "name": "Trend Analyst",
         "focus": "cross-source momentum, search query growth and cooling, rising self-hosted/open-source alternatives, overlooked cross-domain signals",
         "section_title": "Trend verdict",
+    },
+}
+
+ROLES_ZH_HANT: dict[str, dict[str, str]] = {
+    "launch": {
+        "name": "獨立發布觀察員",
+        "focus": "YC / Product Hunt 首發、Show HN、GA 版本、獨立開發者出貨與營收里程碑",
+        "section_title": "發現機會",
+    },
+    "tech": {
+        "name": "技術選型觀察員",
+        "focus": "AI 模型發布、框架、開發者工具、基礎設施、效能與成本對比",
+        "section_title": "技術選型",
+    },
+    "competition": {
+        "name": "競爭情報員",
+        "focus": "巨頭戰略動作、定價變動、品類洗牌、收購與開源策略",
+        "section_title": "競爭情報",
+    },
+    "demand": {
+        "name": "需求雷達員",
+        "focus": "使用者痛點、搜尋意圖、未變現的需求、社群抱怨與對主流服務的不滿",
+        "section_title": "需求雷達",
+    },
+    "trend": {
+        "name": "趨勢判斷員",
+        "focus": "跨源時間視窗變化、搜尋詞漲幅與降溫、自架與開源替代品上升、跨領域被忽視訊號",
+        "section_title": "趨勢判斷",
     },
 }
 
@@ -135,7 +164,12 @@ def _run_one_expert(
     trends: list[Signal],
 ) -> dict:
     """单个专家调用（同步，供 to_thread 包装）。失败时返回空段落占位。"""
-    system = SYSTEM_ZH if lang == "zh" else SYSTEM_EN
+    if lang == "zh":
+        system = SYSTEM_ZH
+    elif lang == "zh-hant":
+        system = SYSTEM_ZH_HANT
+    else:
+        system = SYSTEM_EN
     user = _build_user_prompt(
         lang=lang,
         role=role,
@@ -179,7 +213,12 @@ async def run_experts(
     并行运行 5 个专家 agent。每个专家只看自己 bucket 的信号 + 共享的 digests/trends，
     加上 question_generator 给的今日专属 4 个子问题。
     """
-    roles = ROLES_ZH if lang == "zh" else ROLES_EN
+    if lang == "zh":
+        roles = ROLES_ZH
+    elif lang == "zh-hant":
+        roles = ROLES_ZH_HANT
+    else:
+        roles = ROLES_EN
     buckets = classification.get("buckets", {})
 
     tasks = []

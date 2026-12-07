@@ -57,7 +57,7 @@ async def run_pipeline(
     *,
     date: str,
     signals: list[Signal],
-    langs: list[str] = ["zh", "en"],
+    langs: list[str] = ["zh", "zh-hant", "en"],
     recent_taglines: list[dict] | None = None,
 ) -> dict[str, dict[str, str | list[str] | None]]:
     """

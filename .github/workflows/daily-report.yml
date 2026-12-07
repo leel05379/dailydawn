@@ -44,7 +44,7 @@ jobs:
           REDDIT_USER_AGENT: dailydawn/0.1
         run: python scripts/main.py
 
-      # 生成今日双语 OG image（Pillow），失败不阻塞主流程
+      # 生成今日多语 OG image（Pillow），失败不阻塞主流程
       - name: Generate OG image
         continue-on-error: true
         run: |
@@ -63,7 +63,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add zh/ en/ meta/ og/ README.md README.en.md
+          git add zh/ zh-hant/ en/ meta/ og/ README.md README.en.md
           if git diff --staged --quiet; then
             echo "No new content (likely no change)."
             exit 0
@@ -93,7 +93,7 @@ jobs:
         continue-on-error: true
         run: |
           if [ -n "${{ secrets.WEB_WEBHOOK_URL }}" ]; then
-            # main.py 会把 {date, summary_zh, summary_en, topics_zh, topics_en} 写到 /tmp/dailydawn-summary.json
+            # main.py 会把 {date, summary_zh, summary_zh_hant, summary_en, topics_zh, topics_zh_hant, topics_en} 写到 /tmp/dailydawn-summary.json
             # 读不到文件时（老版本 main.py / 写入失败）fallback 用仅 date 的 payload
             if [ -f /tmp/dailydawn-summary.json ]; then
               curl -X POST "${{ secrets.WEB_WEBHOOK_URL }}" \

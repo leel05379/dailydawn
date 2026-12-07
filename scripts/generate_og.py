@@ -45,6 +45,16 @@ FONT_REGULAR_CANDIDATES = [
     "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
     "/System/Library/Fonts/PingFang.ttc",
 ]
+FONT_CANDIDATES_TC = [
+    "/usr/share/fonts/opentype/noto/NotoSansCJKtc-Bold.otf",
+    "/usr/share/fonts/opentype/source-han-sans/SourceHanSansTC-Bold.otf",
+    *FONT_CANDIDATES,
+]
+FONT_REGULAR_CANDIDATES_TC = [
+    "/usr/share/fonts/opentype/noto/NotoSansCJKtc-Regular.otf",
+    "/usr/share/fonts/opentype/source-han-sans/SourceHanSansTC-Regular.otf",
+    *FONT_REGULAR_CANDIDATES,
+]
 
 CANVAS = (1200, 630)
 COLOR_BG_TOP = (254, 243, 199)     # #fef3c7
@@ -151,8 +161,10 @@ def render_og(
     out_path: Path,
 ) -> None:
     """渲染指定日期的 OG 图。"""
-    font_bold_path = _find_font(FONT_CANDIDATES)
-    font_reg_path = _find_font(FONT_REGULAR_CANDIDATES)
+    bold_candidates = FONT_CANDIDATES_TC if lang == "zh-hant" else FONT_CANDIDATES
+    reg_candidates = FONT_REGULAR_CANDIDATES_TC if lang == "zh-hant" else FONT_REGULAR_CANDIDATES
+    font_bold_path = _find_font(bold_candidates)
+    font_reg_path = _find_font(reg_candidates)
 
     font_brand = _load_font(font_bold_path, 84)
     font_subtitle = _load_font(font_reg_path, 30)
@@ -167,7 +179,11 @@ def render_og(
 
     # 品牌 + 副标题
     draw.text((320, 160), "DailyDawn", font=font_brand, fill=COLOR_BRAND)
-    sub = "每日黎明 · 独立开发者的 AI 日报" if lang == "zh" else "Daily AI brief for indie builders"
+    sub = {
+        "zh": "每日黎明 · 独立开发者的 AI 日报",
+        "zh-hant": "每日黎明 · 獨立開發者的 AI 日報",
+        "en": "Daily AI brief for indie builders",
+    }.get(lang, "Daily AI brief for indie builders")
     draw.text((320, 250), sub, font=font_subtitle, fill=COLOR_SUBTITLE)
 
     # 日期 + 主题
@@ -251,7 +267,7 @@ def main() -> int:
     if not meta:
         print(f"⚠ no metadata for {date} in recent-taglines.jsonl; using empty topics", file=sys.stderr)
 
-    for lang in ("zh", "en"):
+    for lang in ("zh", "zh-hant", "en"):
         tagline = meta.get(f"tagline_{lang}")
         topics = meta.get(f"top3_themes_{lang}") or []
         out = OG_DIR / lang / year / f"{date}.png"

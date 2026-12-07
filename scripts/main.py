@@ -64,6 +64,7 @@ def _load_recent_taglines(days: int = 7) -> list[dict]:
 def _append_recent_taglines(date: str, reports: dict) -> None:
     """跑完 pipeline 把今日 tagline + top3_themes append 到 jsonl，workflow commit meta/。"""
     zh = reports.get("zh") or {}
+    zh_hant = reports.get("zh-hant") or {}
     en = reports.get("en") or {}
     entry = {
         "date": date,
@@ -72,7 +73,10 @@ def _append_recent_taglines(date: str, reports: dict) -> None:
         "top3_themes_zh": zh.get("top3_themes") or [],
         "top3_themes_en": en.get("top3_themes") or [],
     }
-    if not (entry["tagline_zh"] or entry["tagline_en"]):
+    if zh_hant.get("tagline") or zh_hant.get("top3_themes"):
+        entry["tagline_zh-hant"] = zh_hant.get("tagline")
+        entry["top3_themes_zh-hant"] = zh_hant.get("top3_themes") or []
+    if not (entry["tagline_zh"] or entry.get("tagline_zh-hant") or entry["tagline_en"]):
         print("⚠ no tagline generated, skipping recent-taglines append")
         return
     try:
@@ -92,12 +96,15 @@ def _write_summary_payload(date: str, reports: dict) -> None:
     Web 层会用作详情页 <title> 长尾词后缀 + JSON-LD Article keywords。
     """
     zh = reports.get("zh") or {}
+    zh_hant = reports.get("zh-hant") or {}
     en = reports.get("en") or {}
     payload = {
         "date": date,
         "summary_zh": zh.get("tagline"),
+        "summary_zh_hant": zh_hant.get("tagline"),
         "summary_en": en.get("tagline"),
         "topics_zh": zh.get("top3_themes") or [],
+        "topics_zh_hant": zh_hant.get("top3_themes") or [],
         "topics_en": en.get("top3_themes") or [],
     }
     try:
@@ -108,6 +115,7 @@ def _write_summary_payload(date: str, reports: dict) -> None:
         print(
             f"✓ summary payload written to {_SUMMARY_OUTPUT_PATH}: "
             f"zh={'✓' if payload['summary_zh'] else '—'}({len(payload['topics_zh'])} topics) "
+            f"zh-hant={'✓' if payload['summary_zh_hant'] else '—'}({len(payload['topics_zh_hant'])} topics) "
             f"en={'✓' if payload['summary_en'] else '—'}({len(payload['topics_en'])} topics)"
         )
     except OSError as err:
