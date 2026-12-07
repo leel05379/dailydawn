@@ -23,7 +23,7 @@
 - Aggregation keeps Top 60 by score **plus all** `Google Trends` signals (`scripts/aggregator.py`); do not remove this unless you also redesign trend analysis.
 - `published_at` in `Signal` is used to reduce time-hallucination in LLM output; keep it populated for new fetchers when a trustworthy timestamp exists (`scripts/fetchers/base.py`).
 - `scripts/main.py` writes `/tmp/dailydawn-summary.json` for CI webhook payload; workflow notify step depends on this exact path with a date-only fallback.
-- CI commit step stages `zh/`, `zh-hant/`, `en/`, `meta/`, `og/`, `README.md`, and `README.en.md`; generated artifacts outside these paths will not be pushed by automation.
+- CI commit step stages `zh/`, `zh-hant/`, `en/`, `meta/`, `og/`, `README.md`, `README.zh-hant.md`, and `README.en.md`; generated artifacts outside these paths will not be pushed by automation.
 
 ## Verification
 - There is no configured pytest/ruff/mypy/pre-commit setup in this repo.

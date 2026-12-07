@@ -17,6 +17,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).parent.parent
 META_RECENT = REPO_ROOT / "meta" / "recent-taglines.jsonl"
 README_ZH = REPO_ROOT / "README.md"
+README_ZH_HANT = REPO_ROOT / "README.zh-hant.md"
 README_EN = REPO_ROOT / "README.en.md"
 SITE_URL = "https://dailydawn.dev"
 
@@ -50,17 +51,35 @@ def _build_block(entries: list[dict], lang: str) -> str:
     """生成「最近 3 期」markdown 块。"""
     if not entries:
         return ""
-    heading = "## 最近 3 期日报" if lang == "zh" else "## Latest 3 issues"
-    suffix_label = "全部归档 →" if lang == "zh" else "Full archive →"
-    archive_path = "/archive" if lang == "zh" else "/en/archive"
+    heading = {
+        "zh": "## 最近 3 期日报",
+        "zh-hant": "## 最近 3 期日報",
+        "en": "## Latest 3 issues",
+    }.get(lang, "## Latest 3 issues")
+    suffix_label = {
+        "zh": "全部归档 →",
+        "zh-hant": "全部封存 →",
+        "en": "Full archive →",
+    }.get(lang, "Full archive →")
+    archive_url = {
+        "zh": f"{SITE_URL}/archive",
+        "zh-hant": "./zh-hant/",
+        "en": f"{SITE_URL}/en/archive",
+    }.get(lang, f"{SITE_URL}/en/archive")
 
     lines = [SENTINEL_START, "", heading, ""]
     for e in entries:
         date = e.get("date", "?")
-        tagline = e.get(f"tagline_{lang}") or e.get(f"tagline_{'en' if lang == 'zh' else 'zh'}") or ""
-        themes = e.get(f"top3_themes_{lang}") or []
-        path = f"/zh/{date}" if lang == "zh" else f"/en/{date}"
-        url = f"{SITE_URL}{path}"
+        if lang == "zh-hant":
+            tagline = e.get("tagline_zh-hant") or e.get("tagline_zh") or e.get("tagline_en") or ""
+            themes = e.get("top3_themes_zh-hant") or e.get("top3_themes_zh") or []
+            local_report = REPO_ROOT / "zh-hant" / date[:4] / f"{date}.md"
+            url = f"./zh-hant/{date[:4]}/{date}.md" if local_report.exists() else f"{SITE_URL}/zh/{date}"
+        else:
+            tagline = e.get(f"tagline_{lang}") or e.get(f"tagline_{'en' if lang == 'zh' else 'zh'}") or ""
+            themes = e.get(f"top3_themes_{lang}") or []
+            path = f"/zh/{date}" if lang == "zh" else f"/en/{date}"
+            url = f"{SITE_URL}{path}"
 
         # 标题：日期 + topics（首选 ≤3 项）；fallback tagline
         title_parts = themes[:3] if themes else ([tagline] if tagline else [])
@@ -71,7 +90,7 @@ def _build_block(entries: list[dict], lang: str) -> str:
             lines.append(f"  > {tagline}")
 
     lines.append("")
-    lines.append(f"[{suffix_label}]({SITE_URL}{archive_path})")
+    lines.append(f"[{suffix_label}]({archive_url})")
     lines.append("")
     lines.append(SENTINEL_END)
     return "\n".join(lines)
@@ -128,6 +147,7 @@ def main() -> int:
         print("⚠ recent-taglines.jsonl empty or missing; nothing to inject")
         return 0
     _update_file(README_ZH, "zh", entries)
+    _update_file(README_ZH_HANT, "zh-hant", entries)
     _update_file(README_EN, "en", entries)
     print(f"  ts: {datetime.now(timezone.utc).isoformat()}")
     return 0

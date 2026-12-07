@@ -4,7 +4,7 @@
 
 <h1 align="center">DailyDawn · Daily AI brief for indie builders</h1>
 
-<p align="center"><b>🌐 <a href="./README.en.md">English</a> · <a href="./README.md">中文</a></b></p>
+<p align="center"><b>🌐 <a href="./README.en.md">English</a> · <a href="./README.zh-hant.md">繁體中文</a> · <a href="./README.md">简体中文</a></b></p>
 
 > **30 minutes every morning to see what to ship, what to skip, who's eating whose lunch.**
 

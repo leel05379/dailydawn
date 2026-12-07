@@ -4,7 +4,7 @@
 
 <h1 align="center">DailyDawn · 独立开发者的 AI 趋势日报</h1>
 
-<p align="center"><b>🌐 <a href="./README.md">中文</a> · <a href="./README.en.md">English</a></b></p>
+<p align="center"><b>🌐 <a href="./README.md">简体中文</a> · <a href="./README.zh-hant.md">繁體中文</a> · <a href="./README.en.md">English</a></b></p>
 
 > **每天清晨 30 分钟，看清今天值得做什么、要避开什么、谁在颠覆谁。**
 
